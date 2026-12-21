@@ -1,0 +1,269 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CalmSpace VR · Session studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#193d35;font:15px/1.5 system-ui}main,header{max-width:1280px;margin:auto;padding:0 4%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{height:86px}strong{font-size:22px;letter-spacing:-1px}strong span{background:#164e40;color:#c8f3bc;border-radius:12px;padding:4px 9px;margin-right:8px}small,label,p{color:#526c64}button,select,input{font:inherit;accent-color:#236657}button,select{cursor:pointer;border:1px solid #d8e1da;color:inherit;background:white;padding:10px 15px;border-radius:12px;font-weight:550;font-size:14px}button:hover,button.active{background:#dcf2db}button.primary{background:#144f40;color:white;border-color:transparent}button:disabled{opacity:.45;cursor:default}h1{font:normal clamp(34px,4vw,54px) Georgia;letter-spacing:-2px;margin:20px 0 5px}p{margin:5px 0 18px}section{display:grid;grid-template-columns:2.15fr 1fr;gap:20px;margin:24px 0 15px}article,aside,dialog{background:white;border:1px solid #dde4db;padding:22px;border-radius:23px;min-width:0}article{padding:10px}#view{position:relative;overflow:hidden;border-radius:16px;height:clamp(365px,48vh,570px);background:linear-gradient(#97ccc9,#ffefc5)}#world{width:100%;height:100%;touch-action:none;cursor:grab}.tag,#tip{position:absolute;padding:8px 14px;border-radius:30px;background:#103b35cf;color:white;font-size:13px;pointer-events:none}.tag{top:16px;left:16px}#tip{bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap}nav{padding:15px 6px 5px}nav button{flex:1}#stop{color:#a34436}h3{margin:0;font-size:17px}hr{border:0;border-top:1px solid #e4ebe4;margin:17px 0}em{font:normal 36px Georgia}#pulse{width:100%;height:52px}#levels{display:flex;gap:5px;margin-top:10px}#levels button{flex:1;padding:6px}input[type=range]{width:100%}#guide{background:#edf5e7;border-radius:13px;padding:13px;margin-top:13px;font-size:14px;min-height:67px}dialog{width:min(440px,96%);color:inherit}dialog::backdrop{background:#0c302d80}label{display:block;margin:11px 0}label select{float:right;padding:3px}footer{margin:18px 0 30px;font-size:13px;color:#60756c}#notice{color:#984730}#mask{position:absolute;inset:0;background:#173f39;color:white;place-items:center;text-align:center;display:none}#devices{display:flex;gap:8px}#report{white-space:pre-line} @media(max-width:850px){section{grid-template-columns:1fr}header{height:auto;padding-top:18px}button{padding:9px}#view{height:335px}}
+</style>
+<header><strong><span>∿</span>CalmSpace <small>VR</small></strong><div id=devices><button id=polar>♡　Polar H10</button><button id=vr>⚯　Enter VR</button></div></header>
+<main><div class=row><div><h1>Exposure studio</h1><p>Start a demo without a headset or strap. Drag the scene to look around.</p></div><button id=build>☷　Customize scene</button></div>
+<div class=row><div id=scenes><button class=active>△　Heights</button> <button>▣　Enclosed spaces</button> <button>✳　Insects</button></div><small id=source>●　Simulated heart rate · No equipment needed</small></div><div id=notice role=status></div>
+<section><article><div id=view><canvas id=world></canvas><div class=tag id=place></div><div id=tip>Drag to look around</div><div id=mask></div></div>
+<nav><button id=play class=primary>▶　Play demo</button><button id=sound>Sound off</button><button id=stop disabled>■　End</button><b id=clock>00:00</b></nav></article>
+<aside><div class=row><h3>Session monitor</h3><small id=statusText>Preview</small></div><hr>
+<div class=row><label>♡　Heart rate</label><div><em id=bpm>72</em> bpm</div></div><canvas id=pulse width=640 height=104></canvas>
+<hr><div class=row><b>Exposure level</b><small id=levelName></small></div><div id=levels><button>1</button><button>2</button><button>3</button><button>4</button></div>
+<label class=row for=suds>Distress (SUDS)<b id=score>2 / 10</b></label><input type=range id=suds min=0 max=10 value=2><div class=row><small>Calm</small><small>Overwhelmed</small></div>
+<div id=guide aria-live=polite>Try level 2, then slide distress to 6 to step back or 8 to pause.</div></aside></section>
+<div class=row><button id=check>Readiness & baseline</button><small>Levels 1–4 are manual overrides. Increases require confirmation.</small><button id=historyBtn>Session history</button></div>
+<footer>Research prototype · For demonstration only. No clinical decisions. Stay seated, stop at any time with Esc or the VR trigger. Session data stays in memory unless exported.</footer></main>
+<dialog id=settings><form method=dialog><h3>Scene builder</h3><div id=sliders></div>
+<label>Lighting<select id=light><option>Day</option><option>Dusk</option></select></label><label>Audio<select id=tone><option>Wind</option><option>Chimes</option></select></label>
+<label>Session length<select id=duration><option value=90>90 seconds</option><option value=300>5 minutes</option><option value=600>10 minutes</option></select></label>
+<button class=primary>Done</button></form></dialog>
+<dialog id=ready><h3>Before you start</h3><p>Choose a scene and set your starting distress on the monitor. The demo uses sample values.</p><label>GAD-7 total, if available <input type=number id=gad min=0 max=21></label><label><input type=checkbox id=consent> I am ready and know how to stop.</label><button id=accept class=primary>Save baseline</button> <button onclick="ready.close()">Cancel</button></dialog>
+<dialog id=review><h3>Session review</h3><div id=report></div><div id=ratings></div><button id=save class=primary>Save feedback</button> <button onclick="review.close()">Close</button></dialog>
+<dialog id=records><h3>Session history</h3><p id=summary></p><button id=download>Export JSON</button> <button onclick="records.close()">Close</button></dialog>
+<dialog id=connect><h3>Heart rate source</h3><p>Choose a worn Polar H10 via Bluetooth or connect to the included local LSL bridge. Switching sources resets calibration.</p><button id=ble>Bluetooth</button> <button id=lsl>Local LSL</button> <button id=sim>Simulator</button><p></p><button onclick="connect.close()">Close</button></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),names=['Minimal','Moderate','High','Extreme'],places=['Rooftop edge','Timber room','Butterfly meadow'],log=[],pi=Math.PI;
+let stepped=false,scene=0,level=1,depth=1,run=false,started=false,t=0,hr=72,mode='Demo',last=0,base=[],trace=[],events=[],stable=0,high=0,device,session,ctx,gain,epoch=0,baseline=null,historyData=[],yaw=0,pitch=-.49;
+for(let [id,title,v,max] of [['size','Stimulus size',3,6],['speed','Movement speed',2,6],['count','Quantity',4,10],['distance','Distance',3,6],['pace','Trigger interval (seconds)',6,20]]){
+sliders.insertAdjacentHTML('beforeend','<label>'+title+' <output>'+v+'</output><input id='+id+' type=range min=1 max='+max+' value='+v+'></label>');$(id).oninput=e=>e.target.previousElementSibling.value=e.target.value}
+const val=id=>+$(id).value;
+function chart(canvas,data,max,min=0){
+let c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.clearRect(0,0,w,h);c.beginPath();data.forEach((x,i)=>c.lineTo(i*w/Math.max(1,data.length-1),h-6-(x-min)*(h-12)/(max-min)));c.lineWidth=4;c.strokeStyle='#398b76';c.stroke();c.lineTo(w,h);c.lineTo(0,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#b9e9d5');g.addColorStop(1,'#ffffff');c.fillStyle=g;c.fill()}
+function ui(){
+place.textContent=places[scene]+'　/　0'+level;levelName.textContent=names[level-1];score.textContent=suds.value+' / 10';bpm.textContent=hr||'—';
+[...levels.children].forEach((b,i)=>b.classList.toggle('active',i===level-1));play.textContent=run?'Ⅱ　Pause':started?'▶　Resume':mode==='Demo'?'▶　Play demo':'▶　Start session';$('stop').disabled=!started;statusText.textContent=run?'● Running':started?'Paused':'Preview';clock.textContent=new Date(t*1000).toISOString().slice(14,19);
+mask.style.display=started&&!run?'grid':'none';mask.textContent='Paused · '+guide.textContent;tip.textContent=run?'Adjust distress to test pacing':'Drag to look around';if(gain)gain.gain.value=run&&sound.textContent==='Sound on'&&tone.selectedIndex===0?.025*level:0}
+function cue(s){guide.textContent=s;events.push([t,level,s]);ui()}
+function pause(s){run=false;session?.end().catch(()=>{});cue(s)}
+function change(n,auto=false){
+if(n>level&&(val('suds')>=6||high||!confirm('Move to '+names[n-1]+' exposure?')))return;
+level=n;stable=0;cue(auto?'Stepping back. Notice your feet on the floor.':'Level '+n+' selected. You can pause at any time.')}
+function adapt(tick){
+let d=val('suds'),avg=base.reduce((a,b)=>a+b,0)/base.length;
+if(d>=8)return pause('High distress. Stop or check in with a supervisor.');
+if(tick)high=hr>=avg+20?high+1:0;
+if(high>=5)return pause('Pulse rose above the demo threshold. Review before resuming.');
+if(d>=6){stable=0;if(level>1 && !stepped){stepped=true;change(level-1,true)}else cue('Hold here. Relax your shoulders or pause.');return}
+stepped=false;if(d>3||high){stable=0;cue('Hold this level. Notice one steady object nearby.');return}
+if(tick)stable++;cue(stable>=10&&level<4?'Steady for 10 seconds. Select level '+(level+1)+' if ready.':'Stay at your own pace. Breathe comfortably.')}
+suds.oninput=()=>{ui();if(run)adapt(false)};
+[...levels.children].forEach((b,i)=>b.onclick=()=>change(i+1));
+[...scenes.children].forEach((b,i)=>b.onclick=()=>{if(session)return notice.textContent="Exit VR before switching scenes.";if(started){if(!confirm("End this session and preview the new scene?"))return;$('stop').click();review.close();}scene=i;yaw=0;pitch=i===0?-.49:i===2?-.08:-.16;tm=0;notice.textContent="";level=1;depth=1;[...scenes.children].forEach(x=>x.classList.toggle('active',x===b));ui()});
+build.onclick=()=>settings.showModal();check.onclick=()=>{if(!started)ready.showModal();else notice.textContent='Baseline is locked during a session.'};
+accept.onclick=()=>{if(!gad.reportValidity()||!consent.checked)return;baseline={gad:gad.value||null,distress:val('suds')};ready.close();cue('Ready. Select play to begin.')};
+play.onclick=()=>{notice.textContent='';if(run)return pause('Resume when ready.');
+if(val('suds')>=8)return cue('High distress. Leave the session paused.');
+if(mode!=='Demo'&&hr&&Date.now()-last>5000)lost(epoch);if(mode!=='Demo'&&(!baseline||base.length<10||!hr)){if(!baseline)ready.showModal();notice.textContent='Complete readiness and wait for 10 live samples.';return}
+if(high>=5&&mode!=='Demo'&&hr>=base.reduce((a,b)=>a+b,0)/base.length+20)return cue('Pulse remains above the demo threshold.');high=0;if(!started){stepped=false;events=[];trace=[];t=0;stable=0;high=0;if(mode==='Demo')base=[72];trace.push([0,hr,val('suds'),level])}
+started=run=true;adapt(false)};
+$('stop').onclick=()=>{pause('Session ended.');started=false;ui();historyData.push({mode,scene:places[scene],baseline,base,trace,events:events.slice(),final:val('suds')});report.textContent=places[scene]+' · '+mode+' · '+t+' seconds\nDistress '+trace[0][2]+' → '+val('suds')+' / 10\n'+(val('suds')>trace[0][2]?'Review the intensity before repeating.':'Review your comfort before choosing another level.');ratings.innerHTML='<canvas id=trend width=320 height=60></canvas>'+['Final distress','Comfort','Ease of use','Helpfulness','Presence','Control'].map((x,i)=>'<label>'+x+' (0–10) <input type=number min=0 max=10 value="'+(i?'':suds.value)+'"></label>').join('');chart($('trend'),[...trace.map(x=>x[2]),val('suds')],10);review.showModal();baseline=null;consent.checked=false;base=[];level=1;t=0;high=0;stepped=false;ui()};
+save.onclick=()=>{let a=[...ratings.querySelectorAll('input')];if(a.every(x=>x.reportValidity())){historyData.at(-1).feedback=Object.fromEntries(a.map(x=>[x.parentNode.textContent,x.value||null]));review.close()}};
+historyBtn.onclick=()=>{summary.innerText=historyData.map((x,i)=>[i+1,x.scene,x.mode,x.trace.at(-1)[0]+'s','SUDS '+x.trace[0][2]+' → '+(x.feedback?.['Final distress (0–10) ']??x.final)].join(' · ')).join('\n')||'End a session to see it here.';records.showModal()};
+download.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(historyData,null,2)]));a.download='CalmSpace.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run)pause('Paused by keyboard.')});
+
+sound.onclick=()=>{
+if(!ctx){ctx=new AudioContext();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);let n=ctx.createBufferSource(),b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),a=b.getChannelData(0);for(let i=1;i<a.length;i++)a[i]=a[i-1]*.98+.08*(Math.random()-.5);n.buffer=b;n.loop=true;n.connect(gain);n.start()}
+ctx.resume();sound.textContent=sound.textContent==='Sound on'?'Sound off':'Sound on';ui()};
+polar.onclick=()=>{if(started)return notice.textContent='End this session before switching sensors.';connect.showModal()};
+function reset(m){connect.close();epoch++;device?.gatt?.disconnect();device=null;mode=m;hr=m==='Demo'?72:0;base=[];last=0;log.length=0;notice.textContent='';source.textContent=m==='Demo'?'●　Simulated heart rate · No equipment needed':m+' · Waiting for data';chart(pulse,[],1);ui();return epoch}
+function reading(x,k){if(k!==epoch||!Number.isFinite(x)||x<=0||x>255)return;last=Date.now();hr=x;if(base.length<10)base.push(x);source.textContent=mode+' · '+(base.length<10?'Calibrating '+base.length+'/10':'Live');ui()}
+function lost(k){if(k!==epoch)return;hr=0;base=[];source.textContent=mode+' · No signal';if(run)pause('Signal lost. Check the strap.');ui()}
+sim.onclick=()=>reset('Demo');
+function decode(d){let f=d.getUint8(0);return (f&6)===4?0:f&1?d.getUint16(1,true):d.getUint8(1)}
+ble.onclick=async()=>{let k=reset('Polar H10');try{
+if(!navigator.bluetooth)throw Error('Web Bluetooth unavailable. Use a compatible browser on HTTPS or localhost.');
+let dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Polar H10'}],optionalServices:['heart_rate']});if(k!==epoch)return;device=dev;dev.ongattserverdisconnected=()=>lost(k);
+let server=await dev.gatt.connect(),svc=await server.getPrimaryService('heart_rate'),c=await svc.getCharacteristic('heart_rate_measurement');
+c.oncharacteristicvaluechanged=e=>reading(decode(e.target.value),k);await c.startNotifications()
+}catch(e){notice.textContent=e.message+' Select Polar H10 to retry or switch to Simulator.'}};
+lsl.onclick=async()=>{if(!localBridge){connect.close();notice.textContent='LSL requires the desktop bridge. For this demo choose Simulator.';return}let k=reset('LSL');while(k===epoch){try{let r=await fetch('/pulse',{cache:'no-store',signal:AbortSignal.timeout(1800)});reading((await r.json()).bpm,k);if(k===epoch)notice.textContent=''}catch{if(k===epoch)notice.textContent='Open the site through the included bridge.py for LSL.'}await new Promise(r=>setTimeout(r,1000))}};
+function tick(){
+if(mode!=='Demo'&&hr&&Date.now()-last>5000)lost(epoch);
+if(!run)return;t++;
+if(mode==='Demo')hr=Math.round(68+2*val('suds')+3*Math.sin(t*.6)+Math.random()*3);
+log.push(hr);chart(pulse,log.slice(-50),Math.max(95,...log)+5,Math.min(60,...log)-5);adapt(true);trace.push([t,hr,val('suds'),level]);
+if(ctx&&run&&tone.selectedIndex&&sound.textContent==='Sound on'&&t%val('pace')===0){let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=300+level*40;g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+1);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1)}
+if(t>=val('duration'))$('stop').click();ui()}
+setInterval(tick,1000);ui();chart(pulse,Array.from({length:90},(_,i)=>72+Math.sin(i*.28)*3+Math.cos(i*.81)+Math.sin(i*.13)*4),82,62);
+let drag=false;world.onpointerdown=e=>{world.setPointerCapture(e.pointerId);drag=true};world.onpointerup=world.onpointercancel=()=>drag=false;world.onpointermove=e=>{if(drag){yaw+=e.movementX*.005;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.005))}};
+const gl=world.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){notice.textContent='2D preview. Enable WebGL for 3D and VR.';fallback()}
+function fallback(){
+const c=world.getContext('2d');world.width=960;world.height=600;
+function paint(){
+const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const poly=(col,...p)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+depth+=(level-depth)*.07;
+if(run)tm+=.04;
+const top=260+depth*43,pan=sin(yaw)*110;
+rect(0,0,960,600,light.selectedIndex?'#9181a6':'#bae5ed');
+c.fillStyle='#fff4cc';c.beginPath();c.arc(685+pan,104,50,0,7);c.fill();
+if(scene===0){
+ rect(0,280,960,320,'#889c98');rect(0,top,960,54,'#455364');
+ for(let i=0;i<9;i++){let x=i*112+pan-55,y=top-60-165*Math.abs(sin(i*2));
+ rect(x,y,89,top-y,i%2?'#648199':'#476779');for(let j=y+10;j<top-10;j+=16)rect(x+5,j,79,7,'#aac9d2');
+ rect((tm*50+i*150)%1000,top+10,30,15,'#ffbf44')}
+ poly('#bdc9d2',0,600,245,510,715,510,960,600);rect(238,275,485,10,'#354557');
+ for(let x of [238,714])rect(x,275,10,235,'#354557')
+}
+if(scene===1){let n=depth*61;rect(0,0,960,600,'#d5bda5');poly('#a07860',0,0,n,n*.6,n,600-n*.6,0,600);poly('#946d59',960,0,960-n,n*.6,960-n,600-n*.6,960,600);rect(405,200,150,255,'#3d675e');rect(520,325,16,10,'#f8cf83')}
+if(scene===2){
+ const disk=(x,y,w,h,a,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,a,0,7);c.fill()};
+ rect(0,300,960,300,'#91bf59');
+ for(let i=0;i<36;i++){let x=i*30+pan,y=440+sin(i*2)*86;rect(x,y,4,180,'#42763b');for(let j=0;j<6;j++)disk(x+17*cos(j*1.047),y+17*sin(j*1.047),12,12,0,'#fffae5');disk(x,y,11,11,0,'orange')}
+ for(let i=0;i<Math.max(1,val('count')-3+(level-1)*2);i++){
+ let u=tm*val('speed')*.5+2*i,x=480+sin(u)*(i?300:106),y=232+cos(u*2)*(i?120:44),r=(24+depth*7+val('size')*4)*(i?0.56:1);
+ for(let j of [-1,1]){disk(x+j*r,y-r*.6,r*(.98+.18*sin(u*7)),r*.72,-j*.62,i?'white':'#ea7723');if(!i)disk(x+j*r*.76,y+r*.59,r*.72,r*.61,j*.45,'#ffad20')}
+ disk(x,y,i?r:r*.18,i?r*.54:r,0,'#30232b');if(i)for(let j of [-1,0,1])disk(x+j*r*.49,y,r*.14,r*.46,0,'#ffb511')
+ }}
+setTimeout(paint,50)}
+setTimeout(paint,0)}
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+let prog,buf,sky,proj,viewM,offset,night,verts=[],seed=70,land;
+function init(){
+prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,`attribute vec3 p,c;uniform mat4 P,V;uniform vec3 shift;uniform float dusk;varying vec3 color;void main(){vec4 q=V*vec4(p+shift,1.);gl_Position=P*q;float f=smoothstep(12.,115.,length(q.xyz));color=mix(c,vec3(.87,.91,.86),f*.78)*mix(vec3(1.),vec3(.64,.54,.73),dusk);}`));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 color;void main(){gl_FragColor=vec4(color,1.);}'));gl.linkProgram(prog);gl.useProgram(prog);buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+for(let [i,n] of ['p','c'].entries()){let a=gl.getAttribLocation(prog,n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,12*i)}
+[proj,viewM,offset,night]=['P','V','shift','dusk'].map(x=>gl.getUniformLocation(prog,x));gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)}
+const rnd=()=>((seed=seed*16807%2147483647)/2147483647),sin=Math.sin,cos=Math.cos;
+function tri(a,b,c,col,l=1){for(let v of [a,b,c])verts.push(...v,(col>>16)*l/255,((col>>8)&255)*l/255,(col&255)*l/255)}
+function box(x,y,z,w,h,d,c){let v=Array.from({length:8},(_,i)=>[x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?d:-d)/2]);for(let [a,b,j,k,l] of [[0,1,3,2,.78],[4,5,7,6,.88],[2,3,7,6,1],[0,1,5,4,.6],[0,2,6,4,.67],[1,3,7,5,.72]]){tri(v[a],v[b],v[j],c,l);tri(v[a],v[j],v[k],c,l)}}
+function cone(x,y,z,r,h,c,n=8,snow=false){let ring=i=>[x+r*cos(i*2*pi/n),y,z+r*sin(i*2*pi/n)],peak=[x,y+h,z];for(let i=0;i<n;i++){let a=ring(i),b=ring(i+1),l=.8+.19*cos(i*2*pi/n+2);tri(a,b,peak,c,l);if(snow){let pt=(v,f)=>v.map((u,j)=>peak[j]+(u-peak[j])*f);tri(pt(a,.28+i%2*.12),pt(b,.4-i%2*.12),[x,y+h+.15,z],0xfffdf1,l+.11)}}}
+function drop(){return 2+depth*5+depth*depth*1.1}
+let garden,city,tm=0;
+function oval(x,y,z,w,h,color,rot=0,n=12){
+ const p=a=>[x+w*cos(a)*cos(rot)-h*sin(a)*sin(rot),y+w*cos(a)*sin(rot)+h*sin(a)*cos(rot),z];
+ for(let i=0;i<n;i++)tri([x,y,z],p(i*2*pi/n),p((i+1)*2*pi/n),color,.94+.06*sin(i*2*pi/n))
+}
+function landscape(){
+ verts=[];seed=73;
+ box(0,-.2,0,180,.4,180,0x849593);
+ for(let j=-4;j<=4;j++){
+  let z=j*18-8;
+  box(0,.01,z,165,.04,5,0x495465);
+  for(let i=-20;i<=20;i++)box(i*4,.04,z,2,.02,.12,0xffe9a2)
+ }
+ box(0,.05,0,6,.04,170,0x475569);
+ for(let i=-20;i<=20;i++)box(0,.08,i*4,.13,.02,1.9,0xffefa6);
+ for(let j=-4;j<=3;j++)for(let i=-5;i<=5;i++){
+  if(!i)continue;
+  let x=i*14-Math.sign(i)*4,z=j*18+1,h=4+rnd()*(Math.abs(j)>1?36:14),w=7+rnd()*4;
+  let wall=[0x7191aa,0x638099,0xd89973,0xb5babe,0x456782][Math.floor(rnd()*5)];
+  box(x,h/2,z,w,h,10,wall);box(x,h,z,w+.28,.35,10.28,0xdee2df);
+  box(x-1,h+.55,z,3,1.1,4,0x8f9ba3);
+  for(let y=1;y<h-.6;y+=2.35){
+   let col=rnd()<.14?0xffdea1:0x304d68;
+   box(x,y,z,w*.88,.95,10.06,col);box(x,y,z,w+.06,.95,9,col)
+  }
+ }
+ city=new Float32Array(verts);verts=[];
+ box(0,-.14,0,120,.26,120,0x92bb56);
+ for(let i=0;i<35;i++){
+  let a=i*2.4,x=sin(a)*17,z=cos(a)*17;
+  cone(x,-.1,z,7,2+rnd()*4,0x79a84d);
+  box(x,1.7,z,.48,3.4,.48,0x765634);
+  cone(x,2.2,z,2.4,3+rnd()*3,i%2?0x417c4c:0x599948)
+ }
+ for(let i=0;i<310;i++){
+  let x=rnd()*23-11.5,z=rnd()*20-14;
+  if(Math.hypot(x,z)<1.8)continue;
+  let h=.15+rnd()*.87;
+  tri([x-.09,0,z],[x+.09,0,z],[x+.16,h,z],i%2?0x568e35:0xbdd957);
+  if(i%4)continue;
+  let col=[0xfffbdd,0xff9769,0xf39cbc,0xc39af0][i%7%4];
+  box(x,h/2,z,.025,h,.025,0x387538);
+  for(let k=0;k<6;k++){let a=k*pi/3;oval(x+.104*cos(a),h+.104*sin(a),z,.097,.056,col,a,6)}
+  oval(x,h,z+.013,.072,.072,0xffb51f)
+ }
+ garden=new Float32Array(verts);verts=[]
+}
+function butterfly(x,y,z,r,u){
+ let flap=.7+.29*cos(u*7);
+ for(let side of [-1,1]){
+  let point=([a,b],f=1,layer=0)=>[x+side*a*r*flap*f,y+b*r*f,z+(layer-a*(1-flap)*f)*r];
+  let wing=[[0,0],[.29,.53],[.88,.82],[1,.75],[.94,.28],[.69,.04],[.81,-.24],[.65,-.59],[.34,-.65],[.12,-.41],[0,0]];
+  for(let k=1;k<wing.length-1;k++){
+   let a=wing[k],b=wing[k+1];
+   tri(point([0,0]),point(a),point(b),0x2c2026);
+   let mid=(p,q)=>p.map((v,i)=>v*.93+q[i]*.07);
+   tri(point([.045,0],1,.02),point(mid(a,b),.84,.02),point(mid(b,a),.84,.02),k<5?0xff831e:0xffbc38)
+  }
+  for(let a of [[.87,.66],[.9,.47],[.62,-.47],[.46,-.54]])oval(...point(a,1,.04),r*.033,r*.034,0xfffaf2,0,6);
+  tri([x,y+r*.26,z],[x+side*r*.24,y+r*.57,z],[x+side*r*.02,y+r*.24,z],0x292021)
+ }
+ oval(x,y,z+.04*r,r*.085,r*.45,0x241b23)
+}
+function bee(x,y,z,r,u){
+ let ink=0x302329;
+ for(let side of [-1,1]){
+  let a=side*(.42+.33*sin(24*u));
+  oval(x+side*.44*r,y+.54*r,z-.03,r*.51,r*.24,0xf8ffff,a);
+  for(let k=0;k<3;k++)tri([x+side*.24*r,y-r*.21,z],[x+side*(.5+k*.19)*r,y-r*(.7-k*.13),z],[x+side*.36*r,y-r*.1,z],ink)
+ }
+ oval(x,y,z,r*.87,r*.47,ink);
+ for(let k of [-.51,-.02,.44])oval(x+r*k,y,z+.01,r*.137,r*(.47-.3*k*k),0xffbb12);
+ oval(x+r*.74,y+r*.07,z+.02,r*.37,r*.37,ink);
+ oval(x+r*.87,y+r*.19,z+.03,r*.085,r*.09,0xffffff)
+}
+function deck(){
+ verts=[];let d=depth,f=val('distance')*.4,a=val('size')*.15;
+ if(scene===0){
+  box(0,-.15,1,3.6,.3,5.6,0xc2cad0);
+  for(let i=-4;i<=4;i++)box(i*.4,.005,1,.012,.008,5.6,0x657583);
+  for(let side of [-1,1]){
+   box(1.74*side,.97,1,.08,.1,5.6,0x304459);
+   for(let j=0;j<4;j++)box(1.74*side,.49,j*1.6-1.75,.08,.98,.08,0x3e5867)
+  }
+  box(0,.94,-1.76,3.55,.063,.07,0x2e4454);
+  box(0,.03,-1.76,3.55,.06,.095,0xeab449);
+  for(let i=0;i<val('count')*3;i++){
+   let x=((i*13+tm*val('speed')*1.75)%62)-31,z=-8+(i%2?1:-1)-18*(i%3);
+   box(i%2?x:-x,.48-drop(),z,2.8,.78,1.3,[0xffb731,0xf8f9ff,0xce5a42][i%3])
+  }
+ }else if(scene===2){
+  let n=Math.min(12,Math.max(1,val('count')-3+2*(Math.round(d)-1)));
+  for(let i=0;i<n;i++){
+   let u=tm*val('speed')*.48+i*2.4,dist=2.15+f*.6-.39*d+.12*cos(2*pi*tm/val('pace')+i);
+   let x=dist*(i===0?.17*sin(u):.58*sin(u*.55+i)),y=1.43+dist*(i===0?.08*sin(u*1.4):.24*cos(1.7*u));
+   let r=(.18+.037*val('size'))*(i===0?1.32:.68);
+   (i%3===0?butterfly:bee)(x,y,-dist,r,u)
+  }
+ }else{
+ for(let i=-8;i<11;i++)box(0,-.1,-i*.38,8,.18,.365,i%2?0xd9a979:0xe7bd8e);
+let w=3.6-d*.58+f*.35;for(let s of [-1,1]){box(s*w,1.6,0,.1,3.2,8,0xdab694);box(0,1.6,s*w,8,3.2,.1,0xdab694);for(let i=-4;i<5;i++)box(i*.8,1.6,s*(w-.07),.025,3.2,.06,0x98765c)}
+box(0,3.2,0,8,.12,8,0xffe6bb);box(0,3.1,0,a,.06,1.3,0xfffbda);box(0,1.1,-w+.1,.95,2.2,.08,0x557573);box(.32,1,-w+.18,.12,.07,.08,0xeeca87)}
+return new Float32Array(verts)}
+function draw(P,V,geo){
+gl.uniformMatrix4fv(proj,false,P);gl.uniformMatrix4fv(viewM,false,V);gl.uniform1f(night,light.selectedIndex);
+for(let mesh of (scene===1?[geo]:[scene===2?garden:city,geo])){gl.uniform3f(offset,0,mesh===city?-drop():0,0);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,mesh.length/6)}}
+let prev=0,space;
+function frame(now,xr){
+let dt=Math.min(.08,(now-prev)/1000);prev=now;if(run)tm+=dt;depth+=(level-depth)*dt*1.6;let geo=deck();
+if(xr&&!session)return;if(xr){let layer=session.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer)}
+else{let w=world.clientWidth*1.3|0,h=world.clientHeight*1.3|0;if(world.width!==w||world.height!==h){world.width=w;world.height=h}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h)}
+light.selectedIndex?gl.clearColor(.41,.35,.52,1):gl.clearColor(.58,.81,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+if(xr){let pose=xr.getViewerPose(space);if(pose)for(let v of pose.views){let q=session.renderState.baseLayer.getViewport(v);gl.viewport(q.x,q.y,q.width,q.height);draw(v.projectionMatrix,v.transform.inverse.matrix,geo)}session.requestAnimationFrame(frame)}
+else{let c=cos(yaw),s=sin(yaw),b=cos(pitch),a=sin(pitch),h=1.58,z=scene?0:val('distance')*.24-.73-depth*.14;
+draw([1.52*world.height/world.width,0,0,0,0,1.52,0,0,0,0,-1.0005,-1,0,0,-.08,0],[c,-a*s,-b*s,0,0,b,-a,0,s,a*c,b*c,0,-s*z,-b*h-a*c*z,a*h-b*c*z,1],geo)}}
+function desktop(n){if(!session&&(run||n-prev>80))frame(n);requestAnimationFrame(desktop)}
+if(gl){init();landscape();requestAnimationFrame(desktop)}
+vr.onclick=async()=>{if(session)return session.end();if(!navigator.xr||!gl)return notice.textContent='Open this page on a WebXR headset over HTTPS. Desktop demo is available without VR.';
+if(!run)return notice.textContent='Start playback first. Trigger pauses and exits VR. Squeeze to step back.';
+try{let s=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});session=s;s.onend=()=>{session=null;vr.textContent='⚯　Enter VR';if(run)pause('VR ended.')};await gl.makeXRCompatible();space=await s.requestReferenceSpace('local-floor');s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl)});s.onselect=()=>pause('Controller stop.');s.onsqueeze=e=>{e.inputSource.gamepad?.hapticActuators?.[0]?.pulse(.2,80);change(Math.max(1,level-1))};vr.textContent='Exit VR';s.requestAnimationFrame(frame)}catch(e){notice.textContent=e.message;session?.end()}};
+const localBridge=['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8765';
+if(localBridge){
+let busy=false;
+setInterval(async()=>{
+ if(busy)return;busy=true;
+ try{
+ const r=await fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({running:run,scene,level,hr,distress:val('suds'),size:val('size'),speed:val('speed'),count:val('count'),distance:val('distance'),dusk:light.selectedIndex,pace:val('pace')}),signal:AbortSignal.timeout(850)});
+ if((await r.json()).stop&&run)pause('Unity controller stop.');
+ }catch{if(run)pause('Local bridge unavailable.')}finally{busy=false}
+},200)}
+</script></html>
+
+
+
+
